@@ -5,8 +5,8 @@ once, on Linux and Windows.
 
 <img width="880" height="660" alt="outputs" src="https://github.com/user-attachments/assets/b513daf2-a827-416c-a508-74c7d9da718b" />
 
-Neither Linux nor Windows lets you do this from its sound settings. PipeMix
-gives it a window: tick the outputs you want, drag a row to set its level, and
+You can't do this from the default sound settings in  Linux or Windows. PipeMix
+is an app that does it with a user friendly interface: tick the outputs you want, drag a row to set its level, and
 save the combination as a preset. It builds on each system's own audio layer:
 PipeWire on Linux, WASAPI on Windows.
 
