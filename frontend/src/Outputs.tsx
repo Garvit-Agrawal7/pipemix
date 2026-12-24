@@ -39,11 +39,11 @@ type Applied = { devices?: AudioDevice[]; presets?: Preset[]; preset: string | n
 
 function meta(d: AudioDevice, recon: boolean): string {
   if (recon) return "Dropped out · PipeMix will pull it back in";
-  return `${KIND[d.kind]} · connected`;
+  return KIND[d.kind];
 }
 
 export default function Outputs(props: OutputsProps) {
-  const { devices, state, health, master, sink, presets, preset } = props;
+  const { devices, state, health, master, presets, preset } = props;
   const { onDevices, onPresets, onPreset, onMaster, onError } = props;
 
   const [naming, setNaming] = useState(false);
@@ -75,37 +75,17 @@ export default function Outputs(props: OutputsProps) {
       .catch(onError);
 
   const visible = devices.filter((d) => d.connected || (d.target && state === "repairing"));
-  const connected = visible.filter((d) => d.connected).length;
-  const staged = visible.filter((d) => d.selected).length;
-  const liveCount = visible.filter((d) => d.target && d.connected).length;
-  const reconCount = visible.filter((d) => d.target && !d.connected).length;
-  const live = state === "active" || state === "repairing";
+  const connected = visible.some((d) => d.connected);
   const activePreset = presets.find((p) => p.id === preset);
   const offlineInPreset = activePreset
     ? activePreset.devices.filter((id) => !devices.some((d) => d.id === id && d.connected)).length
     : 0;
-
-  let sub: string;
-  if (live) {
-    sub = [
-      `${liveCount} live`,
-      reconCount ? `${reconCount} waiting to rejoin` : "",
-      sink ? `combined sink ${sink}` : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  } else if (!connected) {
-    sub = "No devices connected";
-  } else {
-    sub = `${connected} connected · ${staged} staged`;
-  }
 
   // App owns the single .main; screens contribute its children.
   return (
     <>
       <div className="head">
         <h1 className="h1">Outputs</h1>
-        <p className="sub">{sub}</p>
       </div>
 
       {health.health !== "ok" && (
@@ -174,22 +154,6 @@ export default function Outputs(props: OutputsProps) {
                   <div className="lvnm">{d.name}</div>
                   <div className="lvmeta">{meta(d, recon)}</div>
                 </div>
-                {health.engine === "leader" && d.primary && (
-                  <div className="st g">PRIMARY</div>
-                )}
-                {recon ? (
-                  <div className="st w">
-                    <span className="dot pulse" />
-                    RECONNECTING
-                  </div>
-                ) : isLive ? (
-                  <div className="st">
-                    <span className="dot" />
-                    LIVE
-                  </div>
-                ) : d.selected ? (
-                  <div className="st">STAGED</div>
-                ) : null}
                 <div className={d.selected ? "lvnum" : "lvnum dim"}>{d.volume}</div>
                 <button
                   className={d.selected || recon ? "tg on" : "tg"}

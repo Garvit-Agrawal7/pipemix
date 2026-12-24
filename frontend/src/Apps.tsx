@@ -68,7 +68,6 @@ export default function Apps(props: AppsProps) {
     <>
       <div className="head">
         <h1 className="h1">Apps</h1>
-        <p className="sub">{streams.length} playing</p>
       </div>
 
       <div className="list">
